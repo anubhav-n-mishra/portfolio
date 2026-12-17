@@ -64,7 +64,7 @@ const INTENTS: Intent[] = [
     match: /\b(product|shipped|production|live|launch|users|customers)\b/,
     answer: () => ({
       text:
-        `${products.filter((p) => p.url).length} products are live in production right now:\n\n` +
+        `${products.length} products, including work in development:\n\n` +
         products
           .map((p) => `• ${p.name} — ${p.tagline}${p.url ? `\n  ${p.url}` : ''}`)
           .join('\n') +

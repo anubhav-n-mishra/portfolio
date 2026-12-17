@@ -1,5 +1,8 @@
 'use client';
 
+import MobilePortfolio from '@/components/MobilePortfolio';
+import { useIsMobile } from '@/lib/hooks';
+
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -74,7 +77,7 @@ const projectData = [
     description: p.description,
     technologies: p.tech,
     liveUrl: p.url,
-    githubUrl: undefined as string | undefined,
+    githubUrl: p.repo,
     kind: 'product' as const,
     note: p.note,
     featured: true,
@@ -93,6 +96,10 @@ const projectData = [
 ];
 
 export default function PortfolioPage() {
+  return useIsMobile() ? <MobilePortfolio /> : <DesktopPortfolio />;
+}
+
+function DesktopPortfolio() {
   const router = useRouter();
   const [darkMode, setDarkMode] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -513,13 +520,13 @@ export default function PortfolioPage() {
         <div className="container">
           <h2 className="section-title">Selected Work</h2>
           <p className="section-subtitle">
-            Products running in production, and the engineering behind them
+            Products, experiments and the engineering behind them
           </p>
 
           {/* Live products first — a recruiter should hit these before anything else.
               This used to be one 3-at-a-time carousel over every item, which meant
               fourteen clicks to see the whole list. */}
-          <h3 className="work-group-title">Live in production</h3>
+          <h3 className="work-group-title">Products and tools</h3>
           <div className="projects-grid">
             {projectData
               .filter((p) => p.kind === 'product')
@@ -537,6 +544,7 @@ export default function PortfolioPage() {
                       ))}
                     </div>
                     <div className="project-links">
+                      {project.githubUrl && <a className="project-link" href={project.githubUrl}><Github size={18} /> Source</a>}
                       {project.liveUrl ? (
                         <a
                           href={project.liveUrl}

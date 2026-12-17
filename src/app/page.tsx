@@ -1,5 +1,8 @@
 'use client';
 
+import MobilePortfolio from '@/components/MobilePortfolio';
+import { useIsMobile } from '@/lib/hooks';
+
 import { useState } from 'react';
 import IDELayout from '@/components/IDELayout';
 import LandingPage from '@/components/LandingPage';
@@ -9,6 +12,7 @@ export default function Home() {
     // Always start on the landing page so a visitor can switch views freely.
     const [view, setView] = useState<'landing' | 'ide'>('landing');
     const [ideKey, setIdeKey] = useState(0); // remount key
+    const mobile = useIsMobile();
     const mounted = useMounted();
 
     const handleSelectIDE = () => {
@@ -38,6 +42,8 @@ export default function Home() {
     if (!mounted) {
         return null;
     }
+
+    if (mobile) return <MobilePortfolio />;
 
     if (view === 'landing') {
         return <LandingPage onSelectIDE={handleSelectIDE} />;

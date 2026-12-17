@@ -1,13 +1,12 @@
 "use client"
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
-import { useIsMobile, useMounted } from "@/lib/hooks"
+import { useMounted } from "@/lib/hooks"
 import {
   Code2,
   Monitor,
-  Smartphone,
   ArrowRight,
   Sparkles,
   Terminal,
@@ -25,16 +24,7 @@ interface LandingPageProps {
 export default function LandingPage({ onSelectIDE }: LandingPageProps) {
   const router = useRouter()
   const mounted = useMounted()
-  const isMobile = useIsMobile()
   const [hoveredOption, setHoveredOption] = useState<"ide" | "simple" | null>(null)
-
-  useEffect(() => {
-    // Only a real small screen redirects, and only once. This used to live inside the
-    // resize handler, so every resize event queued another router.push.
-    if (!isMobile) return
-    const redirect = window.setTimeout(() => router.push("/portfolio"), 1800)
-    return () => window.clearTimeout(redirect)
-  }, [isMobile, router])
 
   const handleChoice = (choice: "ide" | "simple") => {
     localStorage.setItem("ide-experience", choice)
@@ -50,33 +40,6 @@ export default function LandingPage({ onSelectIDE }: LandingPageProps) {
   }
 
   if (!mounted) return null
-
-  if (isMobile) {
-    return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-black to-black" />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative z-10 text-center"
-        >
-          <Smartphone className="w-16 h-16 text-blue-500 mx-auto mb-6" />
-          <h1 className="text-2xl font-bold text-white mb-3">Mobile Detected</h1>
-          <p className="text-gray-400 mb-8">Optimizing experience for your device...</p>
-          <div className="flex justify-center gap-2">
-            {[0, 1, 2].map((i) => (
-              <motion.div
-                key={i}
-                className="w-2 h-2 bg-blue-500 rounded-full"
-                animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, delay: i * 0.2 }}
-              />
-            ))}
-          </div>
-        </motion.div>
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen bg-[#050505] text-white overflow-x-hidden relative selection:bg-blue-500/30">
