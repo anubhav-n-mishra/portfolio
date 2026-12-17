@@ -24,9 +24,8 @@ ${personal.tagline}
 
 ${impact.map((i) => `- **${i.value}** — ${i.label}`).join('\n')}
 
-## Live in production
+## Selected products
 
-Things you can go and look at right now — not demos, not screenshots.
 
 ${products
   .filter((p) => p.url)
@@ -159,7 +158,7 @@ stack.forEach((layer, i) => {
 // Objects print properly here — this is a real console, not a string dump.
 console.log({
   name: 'Anubhav Mishra',
-  role: 'Product Engineer',
+  role: 'Forward Deployed Engineer',
   shipped: stack.length,
   live: true,
 });

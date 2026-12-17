@@ -57,8 +57,8 @@ const NEOFETCH = `
        ████████████████       Live products: 5
                               Repositories:  116
    Anubhav Mishra             Stack layers:  bootloader -> SaaS
-   Product Engineer
-   Dehradun, India            Try: run fizzbuzz.py
+   Forward Deployed Engineer
+   Mysore, India            Try: run fizzbuzz.py
 `;
 
 export default function Terminal() {

@@ -31,7 +31,7 @@ export interface Project {
 export const portfolioData = {
   personal: {
     name: 'Anubhav Mishra',
-    title: 'Product Engineer',
+    title: 'Forward Deployed Engineer',
     subtitle: 'x86 kernels to LLVM compilers to multi-tenant SaaS in production',
     tagline:
       'I build products end to end. Some run on customers’ own servers behind a licence check, some run in a browser tab, and one of them boots off a floppy image in QEMU.',
@@ -46,15 +46,12 @@ export const portfolioData = {
       university: 'Graphic Era Hill University',
       status: 'Graduated',
     },
-    bio: `Product engineer shipping software end to end — database schema and row-level security
-through to the interface people actually click.
-
-Before the product work I led a four-person team building an x86 operating system from the
-bootloader up, and wrote a statically-typed language on a real LLVM backend. Those two are
-why I am comfortable anywhere in a stack.`,
-    pitch: `Most people who write Next.js have never written a bootloader, and most people who
-write bootloaders have never shipped a multi-tenant SaaS to a paying customer. I have done
-both, and the middle is where the interesting problems live.`,
+    bio: `Forward deployed engineer working from customer interviews through to deployment.
+At Amvelt, I led eight people across four products, including a housing portal
+for Rajasthan Police and a land management platform for renewable energy teams.`,
+    pitch: `I like the moment a detail from the field changes the architecture.
+On Terra, intermittent connectivity meant a customer had to be able to
+verify a licence without calling our servers. I built that check with Ed25519.`,
   },
 
   contact: {
@@ -406,7 +403,7 @@ i686-elf cross-compiler toolchain.`,
   // Sorted honestly, the way the GitHub profile does it.
   skills: {
     confident: {
-      label: 'Would defend in an interview',
+      label: 'Core stack',
       items: [
         'TypeScript',
         'Next.js',
@@ -423,8 +420,9 @@ i686-elf cross-compiler toolchain.`,
       ],
     },
     shipped: {
-      label: 'Shipped real things with',
+      label: 'Also built with',
       items: [
+        'Rust',
         'Prisma',
         'pnpm',
         'Vitest',

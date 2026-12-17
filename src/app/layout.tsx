@@ -14,8 +14,8 @@ const jetbrainsMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://anubhav.kuroex.in"),
-  title: "Anubhav Mishra | Portfolio",
-  description: "Full-Stack Developer & Systems Engineer | AI/ML • Cloud Computing • DBMS • SQL • Cybersecurity",
+  title: "Anubhav Mishra | Forward Deployed Engineer",
+  description: "Field notes from a forward deployed engineer. Offline compilers, land records, and software built alongside the people who use it.",
   keywords: ["Anubhav Mishra", "Portfolio", "Developer", "Full-Stack", "Systems Engineer", "React", "Next.js", "AI/ML", "Cloud Computing", "Cybersecurity"],
   authors: [{ name: "Anubhav Mishra" }],
   icons: {
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
     apple: "/profile.png",
   },
   openGraph: {
-    title: "Anubhav Mishra | Portfolio",
-    description: "Full-Stack Developer & Systems Engineer | AI/ML • Cloud Computing • DBMS • SQL • Cybersecurity",
+    title: "Anubhav Mishra | Forward Deployed Engineer",
+    description: "Field notes from a forward deployed engineer. Offline compilers, land records, and software built alongside the people who use it.",
     url: "https://anubhav.kuroex.in",
     siteName: "Anubhav Mishra Portfolio",
     type: "website",
@@ -39,8 +39,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anubhav Mishra | Portfolio",
-    description: "Full-Stack Developer & Systems Engineer | AI/ML • Cloud Computing • DBMS • SQL • Cybersecurity",
+    title: "Anubhav Mishra | Forward Deployed Engineer",
+    description: "Field notes from a forward deployed engineer. Offline compilers, land records, and software built alongside the people who use it.",
     images: ["/profile.png"],
   },
 };

@@ -87,7 +87,7 @@ export default function TitleBar() {
   const { theme, toggleTheme } = useThemeStore();
   const {
     toggleSidebar, toggleTerminal, openCommandPalette, createFile, openFile,
-    openSimpleBrowser, showSidebarPanel, activeFile, contentOf, previewDocument,
+    showSidebarPanel, activeFile, contentOf, previewDocument,
     closeFile, closeAllFiles, saveFile,
   } = useEditorStore();
   const { run, stop, running } = useRunnerStore();
@@ -187,7 +187,7 @@ export default function TitleBar() {
     {
       label: 'Help',
       items: [
-        { label: 'Open the classic portfolio', action: () => openSimpleBrowser('/portfolio') },
+        { label: 'Return to portfolio', action: () => document.getElementById("portfolio-home")?.click() },
         { label: 'Ask the assistant', action: () => showSidebarPanel('ai') },
         { divider: true },
         { label: 'GitHub profile', action: () => window.open(contact.github, '_blank', 'noopener,noreferrer') },
@@ -203,9 +203,9 @@ export default function TitleBar() {
         className="flex items-center h-[35px] select-none relative shrink-0"
         style={{ background: 'var(--bg-titlebar)', borderBottom: '1px solid var(--border-color)' }}
       >
-        <div className="w-12 h-full flex items-center justify-center shrink-0" style={{ color: 'var(--accent-primary)' }}>
+        <a id="portfolio-home" href="#top" aria-label="Back to portfolio" className="w-12 h-full flex items-center justify-center shrink-0" style={{ color: 'var(--accent-primary)' }}>
           <Code2 size={18} />
-        </div>
+        </a>
 
         <button
           className="md:hidden p-2 rounded hover:bg-white/10"
