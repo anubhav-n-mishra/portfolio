@@ -13,7 +13,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mishraanubhav.me"),
+  metadataBase: new URL("https://anubhav.kuroex.in"),
   title: "Anubhav Mishra | Portfolio",
   description: "Full-Stack Developer & Systems Engineer | AI/ML • Cloud Computing • DBMS • SQL • Cybersecurity",
   keywords: ["Anubhav Mishra", "Portfolio", "Developer", "Full-Stack", "Systems Engineer", "React", "Next.js", "AI/ML", "Cloud Computing", "Cybersecurity"],
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Anubhav Mishra | Portfolio",
     description: "Full-Stack Developer & Systems Engineer | AI/ML • Cloud Computing • DBMS • SQL • Cybersecurity",
-    url: "https://mishraanubhav.me",
+    url: "https://anubhav.kuroex.in",
     siteName: "Anubhav Mishra Portfolio",
     type: "website",
     images: [

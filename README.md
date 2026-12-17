@@ -4,7 +4,7 @@ A portfolio that looks like VS Code and behaves like one. The editor is editable
 file tree is real, the terminal parses commands — and the run button actually executes
 the file that is open.
 
-**Live:** [mishraanubhav.me](https://mishraanubhav.me)
+**Live:** [anubhav.kuroex.in](https://anubhav.kuroex.in)
 
 ---
 
