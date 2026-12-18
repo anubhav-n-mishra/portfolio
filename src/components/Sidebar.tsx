@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {creationError, flatten, resolvePath} from '@/lib/paths';
 import {
   useEditorStore, type TreeNode, EXTENSIONS, installExtension, uninstallExtension,
 } from '@/store/editor';
@@ -23,8 +24,12 @@ import {
  * Explorer
  * ================================================================== */
 
+const InlineEntry = React.createContext<React.ReactNode>(null);
 const TreeItem: React.FC<{ node: TreeNode; depth: number }> = ({ node, depth }) => {
-  const { openFile, toggleFolder, activeFile, toggleSidebar } = useEditorStore();
+  const {openFile,toggleFolder,toggleSidebar} = useEditorStore.getState();
+  const activeFile = useEditorStore(s=>s.activeFile);
+  const targetDir = useEditorStore(s=>s.targetDir);
+  const selected = node.type === 'folder' && targetDir === node.path;
   const mobile = useIsMobile();
   const isActive = node.type === 'file' && node.name === activeFile;
   const spec = node.type === 'file' ? languageFor(node.name) : null;
@@ -32,18 +37,18 @@ const TreeItem: React.FC<{ node: TreeNode; depth: number }> = ({ node, depth }) 
   return (
     <div>
       <div
-        onClick={() => { if(node.type==='folder') toggleFolder(node.path); else {openFile(node.name);if(mobile) toggleSidebar();} }}
+        onClick={() => { useEditorStore.setState({targetDir:node.type==='folder'?node.path:resolvePath(node.path,'..')}); if(node.type==='folder') toggleFolder(node.path); else {openFile(node.name);if(mobile) toggleSidebar();} }}
         className="flex items-center gap-1 py-[3px] cursor-pointer text-[13px] group"
         style={{
           paddingLeft: `${depth * 10 + 8}px`,
-          background: isActive ? 'var(--bg-selected)' : undefined,
+          background: isActive || selected ? 'var(--bg-selected)' : undefined,
           color: 'var(--text-primary)',
         }}
         onMouseEnter={(e) => {
-          if (!isActive) e.currentTarget.style.background = 'var(--bg-hover)';
+          if (!isActive && !selected) e.currentTarget.style.background = 'var(--bg-hover)';
         }}
         onMouseLeave={(e) => {
-          if (!isActive) e.currentTarget.style.background = '';
+          if (!isActive && !selected) e.currentTarget.style.background = '';
         }}
       >
         {node.type === 'folder' ? (
@@ -70,6 +75,7 @@ const TreeItem: React.FC<{ node: TreeNode; depth: number }> = ({ node, depth }) 
           />
         )}
       </div>
+      {selected && node.isOpen && <div style={{paddingLeft: depth*10+12}}><InlineEntry.Consumer>{entry=>entry}</InlineEntry.Consumer></div>}
       {node.type === 'folder' &&
         node.isOpen &&
         node.children?.map((child) => <TreeItem key={child.id} node={child} depth={depth + 1} />)}
@@ -101,12 +107,25 @@ const IconButton: React.FC<{ title: string; onClick: () => void; children: React
 );
 
 const ExplorerPanel: React.FC = () => {
-  const { fileTree, createFile, createFolder, openFile, collapseAllFolders } = useEditorStore();
+  const fileTree = useEditorStore(s=>s.fileTree);
+  const targetDir = useEditorStore(s=>s.targetDir);
+  const {createFile,createFolder,openFile,collapseAllFolders,toggleFolder} = useEditorStore.getState();
+  const mobile = useIsMobile();
+  const start = (kind:'file'|'folder') => {
+    for(const node of flatten(fileTree)){
+      if(node.type==='folder' && node.path!=='/' && !node.isOpen &&
+        (targetDir===node.path || targetDir.startsWith(node.path+'/'))) toggleFolder(node.path);
+    }
+    setCreating(kind);
+    setDraft('');
+  };
   const [creating, setCreating] = React.useState<'file' | 'folder' | null>(null);
   const [draft, setDraft] = React.useState('');
   const [spin, setSpin] = React.useState(false);
 
+  const error = draft && creationError(fileTree,targetDir,draft.trim(),creating==='file');
   const submit = (e: React.FormEvent) => {
+    if (error) {e.preventDefault();return;}
     e.preventDefault();
     const name = draft.trim();
     if (!name) {
@@ -114,28 +133,50 @@ const ExplorerPanel: React.FC = () => {
       return;
     }
     if (creating === 'file') {
-      createFile('/playground', name);
+      createFile(targetDir, name);
       openFile(name);
+      if(mobile) useEditorStore.setState({sidebarOpen:false});
     } else {
-      createFolder('/playground', name);
+      createFolder(targetDir, name);
+      useEditorStore.setState({targetDir:resolvePath(targetDir,name)});
     }
     setDraft('');
     setCreating(null);
   };
 
+  const entry = creating && (
+          <form onSubmit={submit} className="px-6 py-1">
+            <input
+              autoFocus
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              ref={el=>{if(el && document.activeElement!==el) el.scrollIntoView({block:'nearest'});}}
+              onBlur={()=>setCreating(null)}
+              onKeyDown={(e) => e.key === 'Escape' && setCreating(null)}
+              placeholder={creating === 'file' ? 'solution.py' : 'folder-name'}
+              className="w-full px-2 py-1 text-[13px] rounded outline-none"
+              style={{
+                background: 'var(--bg-tertiary)',
+                border: '1px solid var(--accent-primary)',
+                color: 'var(--text-primary)',
+              }}
+            />
+            {error && <small role="alert">{error}</small>}
+          </form>
+        );
   const upload = async () => {
     const loaded = await pickFiles();
-    loaded.forEach(({ name, content }) => createFile('/playground', name, content));
+    loaded.forEach(({ name, content }) => createFile(targetDir, name, content));
     if (loaded[0]) openFile(loaded[0].name);
   };
 
   return (
     <div className="flex flex-col h-full" style={{ color: 'var(--text-primary)' }}>
       <PanelHeader title="Explorer">
-        <IconButton title="New file" onClick={() => { setCreating('file'); setDraft(''); }}>
+        <IconButton title="New file" onClick={() => start('file')}>
           <FilePlus size={15} />
         </IconButton>
-        <IconButton title="New folder" onClick={() => { setCreating('folder'); setDraft(''); }}>
+        <IconButton title="New folder" onClick={() => start('folder')}>
           <FolderPlus size={15} />
         </IconButton>
         <IconButton title="Open a file from your computer" onClick={upload}>
@@ -157,32 +198,18 @@ const ExplorerPanel: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className="px-2 py-[5px] text-[11px] font-semibold uppercase tracking-wide sticky top-0 z-10"
+          onClick={()=>useEditorStore.setState({targetDir:'/'})}
+          title="Select workspace root"
+          className="cursor-pointer px-2 py-[5px] text-[11px] font-semibold uppercase tracking-wide sticky top-0 z-10"
           style={{ background: 'var(--bg-sidebar)' }}
         >
           anubhav-portfolio
         </div>
 
-        {creating && (
-          <form onSubmit={submit} className="px-6 py-1">
-            <input
-              autoFocus
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={submit}
-              onKeyDown={(e) => e.key === 'Escape' && setCreating(null)}
-              placeholder={creating === 'file' ? 'solution.py' : 'folder-name'}
-              className="w-full px-2 py-1 text-[13px] rounded outline-none"
-              style={{
-                background: 'var(--bg-tertiary)',
-                border: '1px solid var(--accent-primary)',
-                color: 'var(--text-primary)',
-              }}
-            />
-          </form>
-        )}
-
+        <InlineEntry.Provider value={entry}>
+        {targetDir==='/' && entry}
         {fileTree[0]?.children?.map((node) => <TreeItem key={node.id} node={node} depth={0} />)}
+        </InlineEntry.Provider>
 
         <div className="px-4 py-4 mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           Edit src/components/Atlas.tsx, then run <kbd>npm run dev</kbd>. Ctrl+Enter runs the current file. Type export to download your edits before leaving.

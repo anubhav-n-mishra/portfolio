@@ -99,7 +99,7 @@ export default function TitleBar() {
 
   const openUploadDialog = useCallback(async () => {
     const loaded = await pickFiles();
-    loaded.forEach(({ name, content }) => createFile('/playground', name, content));
+    loaded.forEach(({ name, content }) => createFile(useEditorStore.getState().targetDir, name, content));
     if (loaded[0]) openFile(loaded[0].name);
   }, [createFile, openFile]);
 
@@ -121,11 +121,8 @@ export default function TitleBar() {
           label: 'New file...',
           shortcut: 'Ctrl+N',
           action: () => {
-            const name = window.prompt('File name (the extension decides the language)', 'solution.py');
-            if (name?.trim()) {
-              createFile('/playground', name.trim());
-              openFile(name.trim());
-            }
+            useEditorStore.getState().showSidebarPanel('explorer');
+            requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('button[title="New file"]')?.click());
           },
         },
         { label: 'Open from your computer...', shortcut: 'Ctrl+O', action: openUploadDialog },

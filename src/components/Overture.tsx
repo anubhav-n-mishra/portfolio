@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import styles from "./Atlas.module.css";
 
 export default function Overture() {
+  const [done,setDone] = useState(false);
   const [closed, setClosed] = useState(false);
   useEffect(() => {
     const close = () => setClosed(true);
@@ -22,8 +23,8 @@ export default function Overture() {
     const wait = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
     Promise.race([
-      Promise.all([Promise.allSettled(ranges), wait(1350)]),
-      wait(2900),
+      Promise.allSettled(ranges),
+      wait(800),
     ]).then(() => {
       if (active) close();
     });
@@ -38,8 +39,9 @@ export default function Overture() {
       window.removeEventListener("scroll", close);
     };
   }, []);
+  if (done) return null;
   return (
-    <div className={styles.curtain} data-closed={closed}>
+    <div onAnimationEnd={e=>{if(closed && e.target===e.currentTarget)setDone(true)}} className={styles.curtain} data-closed={closed}>
       <div className={styles.dial}>
         <svg viewBox="0 0 260 260" aria-hidden="true">
           {Array.from({ length: 60 }, (_, i) => (

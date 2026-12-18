@@ -18,6 +18,26 @@ Visit [the portfolio](https://anubhav.kuroex.in/) or [open the IDE](https://anub
 
 During prebuild and predev, `scripts/workspace.mjs` takes a snapshot of the public portfolio modules and prepares the dependencies. Update its explicit allowlist when adding a module. The browser command uses esbuild WebAssembly, a React root, a Next Image adapter and a sandboxed iframe. It supports the bundled imports and CSS modules. It does not start a Node server, install packages, run arbitrary lifecycle scripts or implement server-side Next.js APIs. Run the command in a local clone for the full Next.js server.
 
+## Offline execution and hosting
+
+Desktop visitors choose [Normal view](https://anubhav.kuroex.in/#top) or [IDE view](https://anubhav.kuroex.in/#ide). Phones start in the portfolio. The header opens the IDE.
+
+```text
+Static host ─── HTML, JS, fonts and on-demand WASM
+                         │
+               Service worker + Cache Storage
+                         │
+Browser tab ─── workspace tree and unsaved buffers
+                 ├── terminal and Explorer
+                 ├── build worker → sandboxed preview
+                 └── language runtime → terminal output
+```
+
+- Deploy `npm run build` and serve `out/` at the origin root over HTTPS. GitHub Pages and static Vercel deployments use the same files. Local execution needs no server job queue or shared server filesystem. Each browser pays its own first download and CPU costs. Hosting bandwidth and device memory still limit capacity.
+- IDE entry installs a service worker in production. The shell revision follows the HTML build. Local runtime assets are cached on first request, independently versioned by the lockfile, compiler and workspace build script. Rust and its linker use code-playpad's own versioned caches. New workers activate after old tabs close.
+- Run a sample online before using that toolchain offline. Type `cache` to inspect storage. Clearing site data, browser eviction, private browsing restrictions or a compiler version change can require another download. Edits remain per tab. Remote Piston languages require a network connection.
+- For the offline smoke test, serve the production export with `python -m http.server 8095 --directory out`. With Python Playwright and Chromium installed, run `python tests/offline.py hello.js query.sql hello.rs fizzbuzz.py two-sum.cpp`. Set `CHROMIUM` to use a system browser.
+
 ## Running code
 
 Type `langs` for the extension list. Use `run two-sum.cpp`, for example, or select the file and press Ctrl+Enter. Compiler downloads occur on demand. Some are tens of megabytes and may exceed phone memory limits.
@@ -66,12 +86,12 @@ Typing `>` in the quick-open box turns it into a command search, as in real VS C
 
 ```
 about  products  projects  skills  contact  resume     content
-ls  cat  edit  export                                          files
-run  node  python  gcc  g++  stdin  langs  stop        execution
+cd  ls  tree  mkdir  touch  cat  edit  export         files
+run  node  python  gcc  g++  stdin  langs  cache  stop execution
 open  clear  whoami  pwd  date  echo  neofetch  help   shell
 ```
 
-Tab completes filenames. ↑/↓ walk the history.
+Tab completes paths. Click a folder to target new entries or click the workspace heading for the root. Changing directories with `cd` also sets the Explorer destination. The shell accepts absolute and relative paths, `~` and `..`. File basenames are unique across the workspace. ↑/↓ walk the history.
 
 ---
 

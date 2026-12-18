@@ -1,3 +1,4 @@
+import {prepareOffline} from '@/lib/offline';
 import { languageFor } from './languages';
 import { runLocal } from './local';
 import { runPython } from './pythonRunner';
@@ -47,6 +48,10 @@ export async function runCode(req: RunRequest): Promise<RunResult> {
     };
   }
 
+  if (lang.engine !== 'piston' && lang.engine !== 'preview') {
+    const cached = await prepareOffline();
+    req.onStatus?.(cached ? 'Using local tools · missing compiler files download once per version' : 'Offline cache unavailable · running online');
+  }
   switch (lang.engine) {
     case 'react':
     case 'clang':

@@ -1,3 +1,4 @@
+import { creationError } from '@/lib/paths';
 import { create } from 'zustand';
 import { fileContents, getFileContent, sourcePaths } from '@/data/files';
 
@@ -90,6 +91,8 @@ interface EditorState {
   terminalOpen: boolean;
   terminalHeight: number;
   fileTree: TreeNode[];
+  cwd: string;
+  targetDir: string;
   commandPaletteOpen: boolean;
   commandPaletteMode: PaletteMode;
   simpleBrowserOpen: boolean;
@@ -222,6 +225,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   terminalOpen: true,
   terminalHeight: 220,
   fileTree: initialFileTree,
+  cwd: '/',
+  targetDir: '/',
   commandPaletteOpen: false,
   commandPaletteMode: 'commands',
   simpleBrowserOpen: false,
@@ -368,7 +373,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ simpleBrowserOpen: false, simpleBrowserUrl: '', simpleBrowserDoc: null }),
 
   createFile: (parentPath, name, content = '') => {
-    if(Object.hasOwn(sourcePaths,name)) {get().openFile(name);return;}
+    if (creationError(get().fileTree,parentPath,name,true)) return;
     const add = (nodes: TreeNode[]): TreeNode[] =>
       nodes.map((node) => {
         if (node.path === parentPath && node.type === 'folder') {
@@ -387,7 +392,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             ],
           };
         }
-        return node.children ? { ...node, children: add(node.children) } : node;
+        return node.children && (node.path === '/' || parentPath.startsWith(node.path + '/'))
+          ? { ...node, isOpen: true, children: add(node.children) } : node;
       });
 
     set((state) => ({
@@ -397,6 +403,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   createFolder: (parentPath, name) => {
+    if (creationError(get().fileTree,parentPath,name,false)) return;
     const add = (nodes: TreeNode[]): TreeNode[] =>
       nodes.map((node) => {
         if (node.path === parentPath && node.type === 'folder') {
@@ -417,7 +424,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             ],
           };
         }
-        return node.children ? { ...node, children: add(node.children) } : node;
+        return node.children && (node.path === '/' || parentPath.startsWith(node.path + '/'))
+          ? { ...node, isOpen: true, children: add(node.children) } : node;
       });
 
     set((state) => ({ fileTree: add(state.fileTree) }));

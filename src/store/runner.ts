@@ -1,3 +1,4 @@
+import {flatten} from '@/lib/paths';
 import { sourcePaths } from '@/data/files';
 import { useEditorStore } from './editor';
 import { create } from 'zustand';
@@ -98,8 +99,10 @@ export const useRunnerStore = create<RunnerState>((set, get) => ({
     const editor=useEditorStore.getState();
     const files:Record<string,string>={};
     const paths:Record<string,string>={};
-    for(const name of editor.allFilenames()){
-      const path=sourcePaths[name]??name;
+    for(const node of flatten(editor.fileTree)){
+      if(node.type!=="file")continue;
+      const name=node.name;
+      const path=node.path.slice(1);
       files[path]=editor.contentOf(name);
       paths[name]=path;
     }

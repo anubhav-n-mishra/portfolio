@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditorStore, hasExtension } from '@/store/editor';
 import { useRunnerStore, type LineKind } from '@/store/runner';
 import { portfolioData } from '@/data/portfolio';
-import { fileContents, playgroundFiles, sourcePaths } from '@/data/files';
+import { creationError, flatten, resolvePath } from '@/lib/paths';
+import { fileContents, playgroundFiles } from '@/data/files';
 import { languageFor, LANGUAGES } from '@/lib/runtime';
 import { cn } from '@/lib/utils';
 import {
@@ -25,6 +26,11 @@ Portfolio shell — a small but real shell.
     open <url>       Open a URL in the Simple Browser
 
   Files
+    cd [dir]         Change directory (.. for parent, / for root)
+    pwd              Show current path
+    mkdir <dir>      Create a directory
+    touch <file>     Create a file
+    tree [dir]       Show nested files
     ls [dir]         List files
     cat <file>       Print a file
     edit <file>      Open a file in the editor
@@ -38,6 +44,7 @@ Portfolio shell — a small but real shell.
     gcc <file.c>     Compile and run C
     g++ <file.cpp>   Compile and run C++
     stdin <text>     Set the input the next program reads
+    cache            Inspect offline browser storage
     langs            Every language this shell can run
     stop             Stop whatever is running
 
@@ -66,7 +73,7 @@ const NEOFETCH = `
 export default function Terminal() {
   const {
     terminalOpen, toggleTerminal, terminalHeight, setTerminalHeight,
-    openSimpleBrowser, previewDocument, contentOf, openFile, fileTree, allFilenames,
+    openSimpleBrowser, previewDocument, contentOf, openFile, fileTree, cwd, createFile, createFolder,
   } = useEditorStore();
   const { lines, write, clear, run, stop, running, stdin, setStdin, lastResult } = useRunnerStore();
 
@@ -112,26 +119,14 @@ export default function Terminal() {
 
   /* ---------------- file helpers ---------------- */
 
-  // Case-insensitive lookup, but the real filename is preserved — the old shell
-  // lowercased the whole command line, so `cat README.md` looked for `readme.md`.
-  const resolveFile = (name: string): string | null => {
-    const names = allFilenames();
-    const exact = names.find((n) => n === name);
-    if (exact) return exact;
-    const base = name.split('/').pop() ?? name;
-    return names.find((n) => n.toLowerCase() === base.toLowerCase()) ?? null;
-  };
-
-  const listFiles = (): string[] => {
-    const out: string[] = [];
-    const walk = (nodes: typeof fileTree, depth: number) => {
-      for (const n of nodes) {
-        out.push(`${'  '.repeat(depth)}${n.type === 'folder' ? `${n.name}/` : n.name}`);
-        if (n.children) walk(n.children, depth + 1);
-      }
-    };
-    walk(fileTree[0]?.children ?? [], 0);
-    return out;
+  const nodes = flatten(fileTree);
+  const lookup = (input: string) => nodes.find(n => n.path === resolvePath(cwd,input));
+  const resolveFile = (name: string) => {
+    const node = lookup(name);
+    if (node) return node.type === 'file' ? node.name : null;
+    // Keep the short example commands advertised at the workspace root.
+    return cwd === '/' && !name.includes('/') ?
+      nodes.find(n => n.type === 'file' && n.name === name)?.name : null;
   };
 
   /* ---------------- command execution ---------------- */
@@ -245,9 +240,39 @@ export default function Terminal() {
         clear();
         return;
 
-      case 'ls':
-        write('stdout', `\n${listFiles().join('\n')}\n`);
+      case 'cd':
+      case 'tree':
+      case 'ls': {
+        const dir = lookup(args[0] || (cmd === 'cd' ? '/' : '.'));
+        if (dir?.type !== 'folder') {
+          write('stderr', cmd + ': no such directory: ' + args[0]);
+          return;
+        }
+        if (cmd === 'cd') {
+          useEditorStore.setState({cwd: dir.path, targetDir: dir.path});
+          return;
+        }
+        const children = dir.children ?? [];
+        const entries = cmd === 'tree' ? flatten(children) : children;
+        write('stdout', entries.map(n => n.path.slice(dir.path === '/' ? 1 : dir.path.length+1)
+          + (n.type === 'folder' ? '/' : '')).join('\n'));
         return;
+      }
+      case 'mkdir':
+      case 'touch': {
+        const path = resolvePath(cwd, args[0] || '');
+        const name = path.split('/').pop()!;
+        const parent = resolvePath(path,'..');
+        if (!args[0] || args.length !== 1 || /(^|\/)\.{0,2}$/.test(args[0])) {
+          write('stderr','usage: '+cmd+' <path>'); return;
+        }
+        if (cmd === 'touch' && lookup(path)?.type === 'file') return;
+        const error = creationError(fileTree,parent,name,cmd === 'touch');
+        if (error) write('stderr',cmd+': '+error);
+        else if (cmd === 'touch') createFile(parent,name);
+        else createFolder(parent,name);
+        return;
+      }
 
       case 'cat': {
         if (!args[0]) {
@@ -278,6 +303,21 @@ export default function Terminal() {
         return;
       }
 
+      case 'cache': {
+        try {
+          const keys = (await caches.keys()).filter(key => /^(am-|code-playpad-)/.test(key));
+          const usage = await navigator.storage?.estimate();
+          write('stdout', 'Local storage for this site · ' + ((usage?.usage ?? 0)/1048576).toFixed(1) + ' MiB');
+          for (const key of keys) {
+            const entries = await (await caches.open(key)).keys();
+            write('stdout', key + '  ·  ' + entries.length + ' files');
+          }
+          if (!keys.length) write('info','No cached tools yet. Run a file online first.');
+        } catch {
+          write('stderr','Browser storage unavailable.');
+        }
+        return;
+      }
       case 'langs':
         write('success', '\nLanguages this shell can run\n');
         for (const l of LANGUAGES) {
@@ -351,11 +391,9 @@ export default function Terminal() {
       case 'export': {
         const {zipSync,strToU8}=await import('fflate');
         const entries: Record<string,Uint8Array>={};
-        for(const [name,path] of Object.entries(sourcePaths))entries[path]=strToU8(contentOf(name));
-        for(const name of allFilenames()){
-          if(!sourcePaths[name] && /^[a-z0-9_-][a-z0-9_.-]*$/i.test(name)){
-            entries['playground/'+name]=strToU8(contentOf(name));
-          }
+        for (const node of nodes) {
+          if (node.type === 'file') entries[node.path.slice(1)] = strToU8(contentOf(node.name));
+          else if (node.path !== '/') entries[node.path.slice(1)+'/'] = new Uint8Array();
         }
         const link=document.createElement('a');
         link.href=URL.createObjectURL(new Blob([new Uint8Array(zipSync(entries))],{type:'application/zip'}));
@@ -368,7 +406,7 @@ export default function Terminal() {
 
       case 'npm':
         if (args[0] === 'run' && (args[1] === 'dev' || args[1] === 'start')) {
-          await runFile('page.tsx');
+          await runFile('/src/app/portfolio/page.tsx');
           return;
         }
         if (args[0] === 'install' || args[0] === 'i') {
@@ -384,7 +422,7 @@ export default function Terminal() {
         return;
 
       case 'pwd':
-        write('stdout', '/home/guest/anubhav-portfolio');
+        write('stdout', cwd);
         return;
 
       case 'date':
@@ -419,7 +457,7 @@ export default function Terminal() {
     e.preventDefault();
     const raw = input;
     if (!raw.trim()) return;
-    write('input', `$ ${raw}`);
+    write('input', `${cwd} $ ${raw}`);
     setHistory((h) => [...h, raw]);
     setHistoryIndex(-1);
     setInput('');
@@ -450,7 +488,10 @@ export default function Terminal() {
       const parts = input.split(/\s+/);
       if (parts.length > 1) {
         const partial = parts[parts.length - 1];
-        const match = allFilenames().find((f) => f.toLowerCase().startsWith(partial.toLowerCase()));
+        const prefix = partial.slice(0,partial.lastIndexOf('/')+1);
+        const item = lookup(prefix || '.')?.children?.find(n =>
+          (parts[0] !== 'cd' || n.type === 'folder') && n.name.startsWith(partial.slice(prefix.length)));
+        const match = item && prefix + item.name + (item.type === 'folder' ? '/' : '');
         if (match) setInput([...parts.slice(0, -1), match].join(' '));
       }
     } else if (e.key === 'c' && e.ctrlKey && running) {
@@ -594,8 +635,8 @@ export default function Terminal() {
           ))}
 
           <form onSubmit={onSubmit} className="flex items-center gap-2 mt-1">
-            <span className="shrink-0 font-semibold" style={{ color: 'var(--terminal-prompt)' }}>
-              guest@portfolio
+            <span className="max-w-[45%] truncate font-semibold" style={{ color: 'var(--terminal-prompt)' }}>
+              guest@portfolio:{cwd}
             </span>
             <ChevronRight size={14} className="shrink-0 -ml-1" style={{ color: 'var(--terminal-prompt)' }} />
             <input

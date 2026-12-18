@@ -6,12 +6,20 @@ import { useThemeStore } from '@/store/theme';
 import { useRunnerStore } from '@/store/runner';
 import { getFileLanguage } from '@/data/files';
 import { languageFor } from '@/lib/runtime';
-import { highlight } from '@/lib/highlight';
+import { highlight, type Token } from '@/lib/highlight';
 import { cn } from '@/lib/utils';
 import FileIcon from './FileIcon';
 import { X, ChevronRight, Play, Square, Save, SplitSquareHorizontal, Circle } from 'lucide-react';
 
 const LINE_HEIGHT = 1.5; // em; shared by the textarea and the highlight layer
+
+// Reconcile only changed spans when a keystroke retokenizes the document.
+const CodeLine = React.memo(function CodeLine({tokens}: {tokens:Token[]}) {
+  return <div style={{minHeight: LINE_HEIGHT+'em'}}>
+    {tokens.length ? tokens.map((t,j)=><span key={j} className={t.cls}>{t.text}</span>) : ' '}
+  </div>;
+}, (a,b) => a.tokens.length === b.tokens.length &&
+    a.tokens.every((t,i) => t.text === b.tokens[i].text && t.cls === b.tokens[i].cls));
 
 export default function Editor() {
   const {
@@ -33,6 +41,8 @@ export default function Editor() {
 
   const lines = useMemo(() => highlight(content, activeFile ?? ''), [content, activeFile]);
   const lineCount = lines.length;
+  const highlighted = useMemo(() => lines.map((tokens, i) =>
+    <CodeLine key={i} tokens={tokens} />), [lines]);
 
   // The textarea is the scroll container; the highlight layer and gutter follow it.
   const syncScroll = useCallback(() => {
@@ -271,17 +281,7 @@ export default function Editor() {
             }}
           >
             <code>
-              {lines.map((tokens, i) => (
-                <div key={i} style={{ minHeight: `${LINE_HEIGHT}em` }}>
-                  {tokens.length === 0
-                    ? ' '
-                    : tokens.map((t, j) => (
-                        <span key={j} className={t.cls}>
-                          {t.text}
-                        </span>
-                      ))}
-                </div>
-              ))}
+              {highlighted}
             </code>
           </pre>
 

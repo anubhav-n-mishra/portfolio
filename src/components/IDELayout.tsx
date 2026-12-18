@@ -1,6 +1,8 @@
 'use client';
+import {prepareOffline} from '@/lib/offline';
 
-import React, { useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import React, { useEffect } from 'react';
 import { useThemeStore } from '@/store/theme';
 import { useEditorStore } from '@/store/editor';
 import { useRunnerStore } from '@/store/runner';
@@ -16,29 +18,40 @@ import { cn } from '@/lib/utils';
 import { useIsMobile, useMounted } from '@/lib/hooks';
 
 export default function IDELayout() {
-  const { theme, animations } = useThemeStore();
+  const { theme } = useThemeStore();
   const {
     toggleSidebar, toggleTerminal, sidebarOpen, simpleBrowserOpen,
     openCommandPalette, closeCommandPalette, commandPaletteOpen,
     showSidebarPanel, activeFile, contentOf, previewDocument, saveFile,
-  } = useEditorStore();
+  } = useEditorStore(useShallow(s=>({
+    toggleSidebar:s.toggleSidebar,
+    toggleTerminal:s.toggleTerminal,
+    sidebarOpen:s.sidebarOpen,
+    simpleBrowserOpen:s.simpleBrowserOpen,
+    openCommandPalette:s.openCommandPalette,
+    closeCommandPalette:s.closeCommandPalette,
+    commandPaletteOpen:s.commandPaletteOpen,
+    showSidebarPanel:s.showSidebarPanel,
+    activeFile:s.activeFile,
+    contentOf:s.contentOf,
+    previewDocument:s.previewDocument,
+    saveFile:s.saveFile,
+  })));
   const { run, stop, running } = useRunnerStore();
 
   const mounted = useMounted();
   const isMobile = useIsMobile();
-  const [booting, setBooting] = useState(true);
+
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    void prepareOffline();
     document.body.setAttribute('data-ide-active', 'true');
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-    const timer = window.setTimeout(() => setBooting(false), 650);
-
     return () => {
-      window.clearTimeout(timer);
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
       document.body.removeAttribute('data-ide-active');
@@ -73,6 +86,12 @@ export default function IDELayout() {
       if (e.shiftKey && key === 'g') { e.preventDefault(); showSidebarPanel('git'); return; }
       if (e.shiftKey && key === 'x') { e.preventDefault(); showSidebarPanel('extensions'); return; }
 
+      if (key === 'n') {
+        e.preventDefault();
+        showSidebarPanel('explorer');
+        requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('button[title="New file"]')?.click());
+        return;
+      }
       if (key === 'b') { e.preventDefault(); toggleSidebar(); return; }
       if (e.key === '`') { e.preventDefault(); toggleTerminal(); return; }
       if (e.key === ',') { e.preventDefault(); showSidebarPanel('settings'); return; }
@@ -103,40 +122,12 @@ export default function IDELayout() {
 
   if (!mounted) return null;
 
-  if (booting) {
-    return (
-      <div
-        className={cn('h-dvh w-screen flex items-center justify-center', theme === 'light' && 'light')}
-        style={{ background: 'var(--bg-primary)' }}
-      >
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-2 text-4xl mb-5" style={{ color: 'var(--accent-primary)' }}>
-            <span>{'{'}</span>
-            <span className="flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="w-2 h-2 rounded-full loading-dot"
-                  style={{ background: 'var(--accent-primary)' }}
-                />
-              ))}
-            </span>
-            <span>{'}'}</span>
-          </div>
-          <p className="font-mono text-sm" style={{ color: 'var(--text-secondary)' }}>
-            Starting the workspace...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div
       className={cn(
         'h-dvh w-screen flex flex-col overflow-hidden',
         theme === 'light' && 'light',
-        animations && 'theme-transition'
+
       )}
       style={{ background: 'var(--bg-primary)' }}
     >

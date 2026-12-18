@@ -91,6 +91,8 @@ export default function Atlas() {
     const controls = el.querySelectorAll<HTMLElement>(
       "header, ." + styles.intro + ", ." + styles.map,
     );
+    const meter = page.querySelector<HTMLElement>('.'+styles.read)!;
+    const mountain = el.querySelector<HTMLElement>('.'+styles.night)!;
     let scrollFrame = 0;
     const paint = () => {
       scrollFrame = 0;
@@ -98,7 +100,7 @@ export default function Atlas() {
       const offset = Math.max(0, el.offsetHeight - innerHeight);
       const progress =
         travel > 0 ? Math.min(1, Math.max(0, (scrollY - offset) / travel)) : 0;
-      page.style.setProperty(
+      meter.style.setProperty(
         "--read",
         String(
           scrollY /
@@ -124,7 +126,7 @@ export default function Atlas() {
       if (paused || reduced.matches || e.pointerType !== "mouse") return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() =>
-        el.style.setProperty(
+        mountain.style.setProperty(
           "--x",
           String(e.clientX / window.innerWidth - 0.5),
         ),

@@ -439,7 +439,9 @@
   .brand svg {
     width: 34px;
   }
-  .page .ide {
+  .page header { gap:clamp(6px,2.7vw,23px); font-size:clamp(12px,3.45vw,14px) }
+  .page .ide { padding:0 10px; min-height:36px; color:var(--hot); white-space:nowrap }
+  .page .ide svg, .page header a[href="#about"] {
     display: none;
   }
   .hero {
@@ -551,6 +553,7 @@
   }
 }
 @media (max-width: 370px) {
+  .page header a[href="#contact"] { display:none }
   .page header {
     gap: 11px;
     font-size: 13px;

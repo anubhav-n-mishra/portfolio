@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "prebuild": "node scripts/workspace.mjs",
-    "predev": "node scripts/workspace.mjs"
+    "predev": "node scripts/workspace.mjs",
+    "postbuild": "node scripts/offline.mjs"
   },
   "dependencies": {
     "@code-playpad/cpp-toolchain": "^1.0.1",
