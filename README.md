@@ -8,45 +8,33 @@ the file that is open.
 
 ---
 
-## Two ways in
+## Open the workspace
 
-The landing page offers a choice, and remembers nothing you cannot undo:
+Visit [the portfolio](https://anubhav.kuroex.in/) or [open the IDE](https://anubhav.kuroex.in/#ide). The Explorer opens on the same Atlas.tsx used on the homepage.
 
-- **VS Code Experience** → the full IDE at `/`
-- **Classic Portfolio** → a conventional scrolling page at `/portfolio`
+1. Edit the heading in `src/components/Atlas.tsx`.
+2. Run `npm run dev` in the embedded terminal. The preview rebuilds as you type. Run → Build portfolio and Ctrl+Enter on a portfolio module use the same build.
+3. Use `export` to download a ZIP of the current text files and overlay it on a local clone. Refreshing the tab resets visitor edits. No visitor edits are published.
 
-Small screens are sent to `/portfolio` automatically.
-
----
+During prebuild and predev, `scripts/workspace.mjs` takes a snapshot of the public portfolio modules and prepares the dependencies. Update its explicit allowlist when adding a module. The browser command uses esbuild WebAssembly, a React root, a Next Image adapter and a sandboxed iframe. It supports the bundled imports and CSS modules. It does not start a Node server, install packages, run arbitrary lifecycle scripts or implement server-side Next.js APIs. Run the command in a local clone for the full Next.js server.
 
 ## Running code
 
-This is the part that is not a simulation. Open anything under `playground/`, edit it,
-then press the ▶ button or `Ctrl+Enter`.
+Type `langs` for the extension list. Use `run two-sum.cpp`, for example, or select the file and press Ctrl+Enter. Compiler downloads occur on demand. Some are tens of megabytes and may exceed phone memory limits.
 
-| Language | Where it runs | Needs a network? |
-|---|---|---|
-| JavaScript | Sandboxed Web Worker, on your machine | No |
-| TypeScript | Types stripped, then the same worker | Only the first time, to fetch the transform |
-| Python | Real CPython compiled to WebAssembly (Pyodide) | Only the first time, to fetch the interpreter |
-| HTML / CSS | Rendered live in the Simple Browser | No |
-| C, C++, Java, Go, Rust, C#, Kotlin, Swift, Ruby, PHP, Shell, SQLite | Compiled and run in a public remote sandbox | Yes |
+| Language | Execution |
+|---|---|
+| JS, TS | esbuild WebAssembly plus a fresh JavaScript worker |
+| JSX, TSX | React DOM preview with local imports and a default component export |
+| Python | Pyodide, with the bundled Python standard library |
+| C, C++ | Clang WebAssembly with a WASI target |
+| SQL | Temporary SQLite database via sql.js |
+| Rust, Go, C# | Experimental browser toolchains from code-playpad |
+| Java | code-playpad Java subset interpreter |
+| HTML, CSS, JSON | Rendered preview or JSON validation |
+| Ruby, PHP, Kotlin, Swift, Shell | Optional Piston service, subject to availability and access restrictions. The shell asks before sending code and stdin. |
 
-Type `langs` in the terminal for the current list.
-
-### How the sandbox works
-
-JavaScript and TypeScript run on a dedicated worker thread with no DOM access — the
-worker boundary *is* the sandbox. A runaway `while (true) {}` cannot be interrupted
-cooperatively, so it is killed by terminating the thread; the tab stays responsive and
-the terminal reports a timeout and exit code 124.
-
-The console is a real one. `console.log({ a: 1 })` prints `{ a: 1 }`, arrays, `Map`,
-`Set`, typed arrays and circular references all format properly, `process.stdout.write`
-composes partial lines, and top-level `await` works.
-
-Python runs in its own long-lived worker so the interpreter stays warm between runs.
-`loadPackagesFromImports` pulls in any bundled package a file imports.
+Use trusted code. Workers allow the editor to stop runaway programs but have browser APIs and are not a complete security boundary. The source tree uses unique basenames. The browser UI runs one program at a time.
 
 ### Program input
 
@@ -78,12 +66,12 @@ Typing `>` in the quick-open box turns it into a command search, as in real VS C
 
 ```
 about  products  projects  skills  contact  resume     content
-ls  cat  edit                                          files
+ls  cat  edit  export                                          files
 run  node  python  gcc  g++  stdin  langs  stop        execution
 open  clear  whoami  pwd  date  echo  neofetch  help   shell
 ```
 
-Tab completes filenames; ↑/↓ walk the history.
+Tab completes filenames. ↑/↓ walk the history.
 
 ---
 
@@ -105,41 +93,9 @@ Tab completes filenames; ↑/↓ walk the history.
 - **Next.js 16** (App Router, static export)
 - **TypeScript**, **Tailwind CSS**
 - **Zustand** for editor, theme and runner state
-- **Pyodide** for Python, **Sucrase** for the TypeScript transform, **Piston** for
-  compiled languages — all lazy-loaded, none of them required for the site to work
+- **esbuild-wasm**, **Clang**, **Pyodide**, **code-playpad** and **sql.js** for the browser toolchains
 
-Deployed as a static export, so there is no backend of its own.
-
----
-
-## Layout
-
-```
-src/
-├── app/
-│   ├── page.tsx            # landing → IDE
-│   └── portfolio/          # the classic scrolling page
-├── components/             # IDE chrome: title bar, activity bar, sidebar,
-│                           # editor, terminal, status bar, browser, palette
-├── lib/
-│   ├── runtime/            # the execution engine
-│   │   ├── languages.ts    # extension → engine mapping
-│   │   ├── jsRunner.ts     # Web Worker sandbox
-│   │   ├── workerSource.ts # worker body: console, process, stdin, TS transform
-│   │   ├── pythonRunner.ts # Pyodide worker
-│   │   └── remoteRunner.ts # compiled languages
-│   ├── highlight.ts        # tokenising syntax highlighter
-│   └── assistant.ts        # offline Q&A over the portfolio data
-├── store/                  # editor, theme, runner
-└── data/
-    ├── portfolio.ts        # single source of truth for every surface
-    └── files.ts            # the virtual filesystem
-```
-
-`data/portfolio.ts` is the only place facts live. The IDE panels, the terminal, the
-virtual files and the classic page all read from it, so they cannot disagree.
-
----
+Photo credits and source links are in [public/credits.txt](public/credits.txt).
 
 ## Development
 

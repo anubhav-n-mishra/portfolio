@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditorStore, hasExtension } from '@/store/editor';
 import { useRunnerStore, type LineKind } from '@/store/runner';
 import { portfolioData } from '@/data/portfolio';
-import { fileContents, playgroundFiles } from '@/data/files';
+import { fileContents, playgroundFiles, sourcePaths } from '@/data/files';
 import { languageFor, LANGUAGES } from '@/lib/runtime';
 import { cn } from '@/lib/utils';
 import {
@@ -29,7 +29,9 @@ Portfolio shell — a small but real shell.
     cat <file>       Print a file
     edit <file>      Open a file in the editor
 
-  Running code            (these actually execute)
+  Running code
+    npm run dev      Build and watch the portfolio in this browser
+    export           Download source and playground edits as a ZIP
     run <file>       Detect the language and run it
     node <file.js>   JavaScript / TypeScript, locally in a Web Worker
     python <file.py> Real CPython on WebAssembly, locally
@@ -52,7 +54,7 @@ const NEOFETCH = `
    ██  ██  ██████  ██  ██     Kernel:    React 19
    ██  ██  ██████  ██  ██     Shell:     portfolio-sh
    ██  ██          ██  ██     Theme:     VS Code Dark+
-   ██    ██████████    ██     Runtimes:  Web Worker, Pyodide, remote gcc
+   ██    ██████████    ██     Runtimes:  Web Worker, Pyodide, Clang WASM
      ██                ██
        ████████████████       Live products: 5
                               Repositories:  116
@@ -66,7 +68,7 @@ export default function Terminal() {
     terminalOpen, toggleTerminal, terminalHeight, setTerminalHeight,
     openSimpleBrowser, previewDocument, contentOf, openFile, fileTree, allFilenames,
   } = useEditorStore();
-  const { lines, write, clear, run, stop, running, stdin, setStdin } = useRunnerStore();
+  const { lines, write, clear, run, stop, running, stdin, setStdin, lastResult } = useRunnerStore();
 
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
@@ -346,18 +348,31 @@ export default function Terminal() {
         return;
       }
 
+      case 'export': {
+        const {zipSync,strToU8}=await import('fflate');
+        const entries: Record<string,Uint8Array>={};
+        for(const [name,path] of Object.entries(sourcePaths))entries[path]=strToU8(contentOf(name));
+        for(const name of allFilenames()){
+          if(!sourcePaths[name] && /^[a-z0-9_-][a-z0-9_.-]*$/i.test(name)){
+            entries['playground/'+name]=strToU8(contentOf(name));
+          }
+        }
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([new Uint8Array(zipSync(entries))],{type:'application/zip'}));
+        link.download='portfolio-source.zip';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+        write('success','Downloaded source snapshot. Apply it to a clone of the portfolio repository to run locally.');
+        return;
+      }
+
       case 'npm':
         if (args[0] === 'run' && (args[1] === 'dev' || args[1] === 'start')) {
-          write('info', '\n> anubhav-portfolio@2.0.0 dev');
-          write('info', '> next dev\n');
-          write('stdout', '  ▲ Next.js');
-          write('stdout', '  - Local:  /portfolio');
-          write('success', '  ✓ Ready\n');
-          openSimpleBrowser('/portfolio');
+          await runFile('page.tsx');
           return;
         }
         if (args[0] === 'install' || args[0] === 'i') {
-          write('stderr', 'This shell has no package registry — it runs single files, not projects.');
+          write('stderr', 'This shell has no package registry — project dependencies are bundled at build time.');
           write('info', 'Type `langs` to see what it can run.');
           return;
         }
@@ -590,7 +605,7 @@ export default function Terminal() {
               onKeyDown={onKeyDown}
               disabled={running}
               placeholder={running ? 'running — Ctrl+C to stop' : ''}
-              className="flex-1 bg-transparent outline-none disabled:opacity-50"
+              className="flex-1 min-w-0 bg-transparent outline-none disabled:opacity-50"
               style={{ color: 'var(--text-primary)', caretColor: 'var(--accent-primary)' }}
               spellCheck={false}
               autoComplete="off"
@@ -602,7 +617,7 @@ export default function Terminal() {
 
       {tab === 'problems' && (
         <div className="flex-1 flex items-center justify-center text-sm" style={{ color: 'var(--text-muted)' }}>
-          No problems have been detected in the workspace.
+          <pre className="p-3 w-full h-full overflow-auto whitespace-pre-wrap">{lastResult?.stderr || lastResult?.error || (lastResult?'Last run completed without diagnostics.':'Run a file to check for compiler diagnostics.')}</pre>
         </div>
       )}
 
@@ -611,7 +626,7 @@ export default function Terminal() {
           <div>[workspace] {Object.keys(fileContents).length} files loaded</div>
           <div>[runtime]   JavaScript / TypeScript — Web Worker, ready</div>
           <div>[runtime]   Python — Pyodide, loads on first use</div>
-          <div>[runtime]   C / C++ / Java / Go / Rust — remote sandbox</div>
+          <div>[runtime]   C / C++ / C# / Go / Rust / SQL — local WebAssembly</div>
           <div>[preview]   Simple Browser ready</div>
         </div>
       )}

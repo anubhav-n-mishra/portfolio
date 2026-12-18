@@ -21,7 +21,6 @@ function workerUrl(): string {
  */
 export async function runJavaScript(req: RunRequest): Promise<RunResult> {
   const { filename, code, stdin = '', timeoutMs = 10_000, onOutput, onStatus, onClear, signal } = req;
-  const isTypeScript = /\.tsx?$/i.test(filename);
   const started = performance.now();
 
   let stdout = '';
@@ -103,6 +102,6 @@ export async function runJavaScript(req: RunRequest): Promise<RunResult> {
       finish(1, event.message);
     };
 
-    worker.postMessage({ type: 'run', code, filename, stdin, isTypeScript });
+    worker.postMessage({ type: 'run', code, filename, stdin });
   });
 }

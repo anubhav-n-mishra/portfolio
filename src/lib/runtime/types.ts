@@ -9,6 +9,9 @@ export interface OutputChunk {
 
 export interface RunRequest {
   filename: string;
+  paths?: Record<string,string>;
+  files?: Record<string,string>;
+  onPreview?: (doc:string,title:string)=>void;
   code: string;
   /** Lines fed to the program's stdin, in order. */
   stdin?: string;
@@ -38,6 +41,7 @@ export interface RunResult {
 }
 
 export type EngineId =
+  | 'react' | 'clang' | 'sqlite' | 'playpad'
   | 'worker-js'      // sandboxed Web Worker, runs locally
   | 'pyodide'        // CPython on WebAssembly, runs locally
   | 'preview'        // rendered in the Simple Browser instead of executed

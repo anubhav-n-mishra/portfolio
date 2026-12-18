@@ -47,6 +47,7 @@ const {
   achievements,
   certifications,
 } = portfolioData;
+const ideUrl = "/#ide";
 const stack = [
   ["Rust", SiRust, "#ffa078"],
   ["TypeScript", SiTypescript, "#62aaff"],
@@ -157,56 +158,8 @@ export default function Atlas() {
       <div className={styles.scene}>
         <section ref={hero} className={styles.hero}>
           <div className={styles.sky} aria-hidden="true">
-            {Array.from({ length: 94 }, (_, i) => (
-              <i
-                key={i}
-                style={{
-                  left: ((i * 73.413) % 100) + "%",
-                  top: ((i * i * 1.437) % 63) + "%",
-                  animationDelay: -i * 0.33 + "s",
-                }}
-              />
-            ))}
-            <div className={styles.sun}>
-              <span className={styles.eclipse} />
-              <div />
-              <div />
-            </div>
-            <div className={styles.meteor} />
-            <svg className={styles.flock} viewBox="0 0 200 80">
-              {[
-                [25, 63],
-                [52, 47],
-                [91, 35],
-                [130, 17],
-                [159, 39],
-                [181, 54],
-                [98, 61],
-              ].map(([x, y], i) => (
-                <g
-                  key={x}
-                  transform={`translate(${x} ${y}) scale(${0.55 + (i % 3) * 0.18})`}
-                >
-                  <path
-                    d="M-13 -6Q-6 -7 0 0Q6 -7 13 -6Q6 -4 0 3Q-6 -4 -13 -6"
-                    style={{ animationDelay: -i * 0.14 + "s" }}
-                  />
-                </g>
-              ))}
-            </svg>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className={styles.ridge}
-                style={{
-                  scale: "calc(1 + var(--p,0) * " + (0.12 + i * 0.22) + ")",
-                  translate: "0 calc(var(--p,0) * " + (26 - i * 6) + "%)",
-                  backgroundImage: "url(/range-" + i + ".webp)",
-                  transform:
-                    "translateX(calc(var(--x,0) * " + (i + 1) * 7 + "px))",
-                }}
-              />
-            ))}
+            <div className={styles.night} />
+            <div className={styles.totality} />
           </div>
           <header>
             <a
@@ -229,7 +182,7 @@ export default function Atlas() {
             <a href="#stack">Stack</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
-            <a className={styles.ide} href="#ide">
+            <a className={styles.ide} href={ideUrl}>
               <Terminal size={17} />
               Open IDE
             </a>
@@ -305,8 +258,14 @@ export default function Atlas() {
               aria-label={paused ? "Play motion" : "Pause motion"}
               onClick={() => {
                 // Keep the controls in view when changing the scroll runway.
-                const bottom = Math.max(0, hero.current!.offsetHeight - innerHeight);
-                window.scrollTo({top: Math.min(scrollY, bottom), behavior: "instant"});
+                const bottom = Math.max(
+                  0,
+                  hero.current!.offsetHeight - innerHeight,
+                );
+                window.scrollTo({
+                  top: Math.min(scrollY, bottom),
+                  behavior: "instant",
+                });
                 setPaused(!paused);
               }}
             >
@@ -455,6 +414,9 @@ export default function Atlas() {
           <Mail />
           {contact.email}
         </a>
+        <a href={ideUrl}>
+          <Terminal /> Explore source &amp; run code
+        </a>
         <footer>
           <a href={contact.github}>
             <Github />
@@ -469,6 +431,9 @@ export default function Atlas() {
           </a>
           <a href="#top">Top ↑</a>
         </footer>
+        <a href="/credits.txt">
+          <small>Photography · Unsplash &amp; NASA / Aubrey Gemignani</small>
+        </a>
       </section>
     </main>
   );

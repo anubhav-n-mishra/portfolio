@@ -4,7 +4,7 @@ import type { RunRequest, RunResult } from './types';
 // fetched only the first time someone actually runs a .py file, then kept warm in a
 // long-lived worker for the rest of the session.
 export const PYODIDE_VERSION = '0.26.4';
-const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+
 
 const PY_WORKER_SOURCE = String.raw`
 'use strict';
@@ -82,14 +82,14 @@ self.onmessage = async function (event) {
     post({ type: 'done', exitCode: 1 });
   }
 };
-`.replace(/__PYODIDE_CDN__/g, PYODIDE_CDN);
+`;
 
 let worker: Worker | null = null;
 let workerBusy = false;
 
 function ensureWorker(): Worker {
   if (!worker) {
-    const url = URL.createObjectURL(new Blob([PY_WORKER_SOURCE], { type: 'application/javascript' }));
+    const url = URL.createObjectURL(new Blob([PY_WORKER_SOURCE.replaceAll('__PYODIDE_CDN__',location.origin+'/ide/python/')], { type: 'application/javascript' }));
     worker = new Worker(url);
   }
   return worker;

@@ -24,14 +24,15 @@ import {
  * ================================================================== */
 
 const TreeItem: React.FC<{ node: TreeNode; depth: number }> = ({ node, depth }) => {
-  const { openFile, toggleFolder, activeFile } = useEditorStore();
+  const { openFile, toggleFolder, activeFile, toggleSidebar } = useEditorStore();
+  const mobile = useIsMobile();
   const isActive = node.type === 'file' && node.name === activeFile;
   const spec = node.type === 'file' ? languageFor(node.name) : null;
 
   return (
     <div>
       <div
-        onClick={() => (node.type === 'folder' ? toggleFolder(node.path) : openFile(node.name))}
+        onClick={() => { if(node.type==='folder') toggleFolder(node.path); else {openFile(node.name);if(mobile) toggleSidebar();} }}
         className="flex items-center gap-1 py-[3px] cursor-pointer text-[13px] group"
         style={{
           paddingLeft: `${depth * 10 + 8}px`,
@@ -184,8 +185,7 @@ const ExplorerPanel: React.FC = () => {
         {fileTree[0]?.children?.map((node) => <TreeItem key={node.id} node={node} depth={0} />)}
 
         <div className="px-4 py-4 mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          Files in <span style={{ color: 'var(--text-secondary)' }}>playground/</span> run for real.
-          Open one and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. You can add your own too.
+          Edit src/components/Atlas.tsx, then run <kbd>npm run dev</kbd>. Ctrl+Enter runs the current file. Type export to download your edits before leaving.
         </div>
       </div>
     </div>
@@ -884,8 +884,7 @@ const SettingsPanel: React.FC = () => {
             }}
           />
           <p className="text-[11px] mt-2 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            JavaScript, TypeScript and Python execute in this browser tab. C, C++, Java, Go
-            and Rust are compiled in a public remote sandbox, so those need a connection.
+            Type langs for available local compilers and remote integrations. The first run downloads the selected runtime.
           </p>
         </div>
       </div>

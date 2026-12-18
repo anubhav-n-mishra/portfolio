@@ -32,3 +32,7 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated workspace snapshot and locally hosted browser toolchains
+/src/data/workspace.json
+/public/ide/

@@ -82,103 +82,46 @@
   display: flex;
   flex-direction: column;
 }
-.sky,
-.sky:after {
+.sky {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  background: #030612;
 }
-.sky {
-  background:
-    radial-gradient(
-      ellipse 45% 48% at 75% 55%,
-      #ffd497,
-      #fe8461 30%,
-      #a35b85 48%,
-      transparent 82%
-    ),
-    linear-gradient(#080f29, #263367 38%, #7860a4 62%, #111832);
+.night {
+  position: absolute;
+  inset: -4%;
+  background: url("/night.jpg") 55% 70% / cover no-repeat;
+  transform: translateX(calc(var(--x, 0) * 24px))
+    scale(calc(1 + var(--p) * 0.21));
+  transform-origin: 50% 72%;
+  transition: translate 0.6s ease;
 }
 .sky:after {
   content: "";
-  z-index: 1;
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(0deg, #070b19 0%, transparent 18%),
-    linear-gradient(90deg, #080d24d9, transparent 57%);
+    linear-gradient(0deg, #070b19, transparent 27%),
+    linear-gradient(90deg, #040717df, transparent 75%),
+    linear-gradient(#0509184f, #060a1f45);
 }
-.sky > i {
+.totality {
   position: absolute;
-  height: 2px;
-  width: 2px;
-  background: #fffde3;
-  border-radius: 50%;
-  animation: blink 4s infinite alternate;
+  z-index: 1;
+  pointer-events: none;
+  width: min(48vw, 70vh);
+  aspect-ratio: 1.33;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(calc(0.55 + var(--p) * 0.45));
+  background: center / contain no-repeat url("/totality.jpg");
+  mask-image: radial-gradient(ellipse, black 31%, transparent 68%);
+  opacity: clamp(0, calc(var(--p) * 2.2 - 0.97), 1);
 }
-.sky > i:nth-child(7n) {
-  box-shadow: 0 0 7px 1px #fff;
-  width: 3px;
-  height: 3px;
-}
-.sky > i:nth-child(9n) {
-  width: 1px;
-  height: 1px;
-}
-.sun {
-  position: absolute;
-  left: 74%;
-  top: 46%;
-  width: min(26vw, 41vh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(#fff9cc, #ffc36c 58%, #ff7956);
-  box-shadow: 0 0 90px #ffc35e88;
-  transform: translate(-50%, -50%);
-}
-.sun > div {
-  position: absolute;
-  inset: -14%;
-  border: 1px dashed #fff7ca70;
-  border-radius: 50%;
-  animation: spin 110s linear infinite;
-}
-.sun > div + div {
-  inset: -34%;
-  border-style: solid;
-  border-color: #fff7ca45;
-  animation: spin 65s linear infinite reverse;
-}
-.sun > div:before {
-  content: "";
-  position: absolute;
-  left: 14.65%;
-  top: 14.65%;
-  transform: translate(-50%, -50%);
-  width: 9px;
-  height: 9px;
-  background: #fff3cf;
-  box-shadow: 0 0 12px #ffebad;
-  border-radius: 100%;
-}
-.meteor {
-  position: absolute;
-  top: 13%;
-  left: 63%;
-  width: 16vw;
-  height: 1px;
-  background: linear-gradient(90deg, white, transparent);
-  animation: shoot 7s infinite;
-}
-.ridge {
-  position: absolute;
-  bottom: 0;
-  left: -3%;
-  width: 106%;
-  height: 56%;
-  background-size: 100% 100%;
-  transition: transform 1.3s ease-out;
-}
+
 .page header {
   height: 100px;
   gap: clamp(20px, 3vw, 60px);
@@ -503,29 +446,28 @@
     min-height: max(825px, 100svh);
     padding-bottom: 355px;
   }
-  .sky {
-    background:
-      radial-gradient(
-        ellipse 75% 29% at 71% 69%,
-        #ffbd81,
-        #ed7563 30%,
-        #804b84 56%,
-        transparent 92%
-      ),
-      linear-gradient(#070d23, #192752 48%, #6f63aa 70%, #080b1a);
+  .night {
+    background-size: auto 78%;
+    background-position: 49% 92%;
+    mask-image: linear-gradient(
+      transparent 24%,
+      black 56%,
+      black 88%,
+      transparent 97%
+    );
   }
   .sky:after {
-    background: linear-gradient(0deg, #070b19, transparent 14%);
+    background: linear-gradient(
+      #040715 12%,
+      #080d21a8 43%,
+      transparent 64%,
+      #070b19b5 88%,
+      #070b19
+    );
   }
-  .sun {
-    left: 72%;
-    top: 65%;
-    width: min(41vw, 216px);
-  }
-  .ridge {
-    height: 36%;
-    width: 170%;
-    left: -52%;
+  .totality {
+    width: min(112vw, 540px);
+    top: 29%;
   }
   .intro {
     padding-top: 34px;
@@ -753,34 +695,6 @@
   display: block;
   font-weight: 400;
 }
-.flock {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  width: 17vw;
-  fill: #111429;
-  animation: migrate 13s linear infinite;
-  pointer-events: none;
-}
-.flock path {
-  animation: wing 0.54s ease-in-out alternate infinite;
-}
-@keyframes wing {
-  to {
-    transform: scaleY(-0.54);
-  }
-}
-@keyframes migrate {
-  from {
-    translate: -72vw 8vh;
-  }
-  to {
-    translate: 58vw -12vh;
-  }
-}
-.poem {
-  display: none;
-}
 .cue {
   position: absolute;
   left: 50%;
@@ -804,10 +718,6 @@
   }
 }
 @media (max-width: 850px) {
-  .flock {
-    top: 65%;
-    width: 30vw;
-  }
   .axis small {
     max-width: 126px;
   }
@@ -828,38 +738,8 @@
   .scene {
     --p: 0;
   }
-  .scene .sky:before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      ellipse at 50% 33%,
-      #673c58,
-      #101832 43%,
-      #050917 72%
-    );
-    opacity: var(--p);
-  }
-  .scene .sun {
-    left: calc(74% - var(--p) * 24%);
-    top: calc(46% - var(--p) * 16%);
-    scale: calc(1 - var(--p) * 0.38);
-    transform-origin: 0 0;
-  }
-  .eclipse {
-    display: block;
-    position: absolute;
-    inset: 1.7%;
-    border-radius: 50%;
-    background: #080e20;
-    transform: translate(
-      calc(112% * (var(--p) - 1)),
-      calc(25% * (var(--p) - 1))
-    );
-    opacity: clamp(0, calc(var(--p) * 3 - .65), 1);
-  }
-  .scene .ridge {
-    transform-origin: 50% 100%;
+  .scene .sky:after {
+    background-color: rgb(3 5 14 / calc(var(--p) * 0.83));
   }
   .scene :is(header, .intro, .map) {
     opacity: calc(1 - var(--p) * 2.5);
@@ -902,12 +782,6 @@
   .scene .map path {
     animation: route 0.9s linear infinite;
   }
-  .page:has(.curtain[data-closed="true"]) .sun {
-    animation: sunrise 1.5s ease-out both;
-  }
-  .page:has(.curtain[data-closed="true"]) .ridge {
-    animation: lift 1.25s ease-out both;
-  }
   .page figure.visible {
     animation: flip 0.9s cubic-bezier(0.16, 0.92, 0.25, 1.16) both;
   }
@@ -926,11 +800,6 @@
   }
 }
 @media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
-  .scene .sun {
-    left: calc(72% - var(--p) * 22%);
-    top: calc(65% - var(--p) * 36%);
-    scale: calc(1 - var(--p) * 0.15);
-  }
   .scene .poem {
     font-size: min(10.5vw, 68px);
     top: 50%;
@@ -958,17 +827,6 @@
   from {
     opacity: 0;
     transform: translateY(46px);
-  }
-}
-@keyframes sunrise {
-  from {
-    translate: 0 75%;
-    opacity: 0;
-  }
-}
-@keyframes lift {
-  from {
-    margin-bottom: -12vh;
   }
 }
 @keyframes flip {
@@ -1028,14 +886,11 @@
   }
 }
 .page[data-paused="true"] .curtain,
-.page[data-paused="true"] .poem,
-.page[data-paused="true"] .eclipse {
+.page[data-paused="true"] .poem {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .curtain,
-  .eclipse,
-  .flock {
+  .curtain {
     display: none;
   }
   .cue svg {

@@ -13,9 +13,9 @@ export default function Overture() {
       const frame = requestAnimationFrame(close);
       return () => cancelAnimationFrame(frame);
     }
-    const ranges = Array.from({ length: 5 }, (_, i) => {
+    const ranges = ["/night.jpg", "/totality.jpg"].map((src) => {
       const image = new Image();
-      image.src = "/range-" + i + ".webp";
+      image.src = src;
       return image.decode();
     });
     let active = true;

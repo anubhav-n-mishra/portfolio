@@ -26,7 +26,7 @@ export default function CommandPalette() {
   const {
     commandPaletteOpen, commandPaletteMode, closeCommandPalette,
     openFile, toggleSidebar, toggleTerminal, showSidebarPanel,
-    allFilenames, contentOf, previewDocument, openSimpleBrowser,
+    allFilenames, contentOf, previewDocument,
   } = useEditorStore();
   const { toggleTheme, theme, toggleMinimap, toggleLineNumbers, setFontSize, fontSize } = useThemeStore();
   const { run } = useRunnerStore();
@@ -71,7 +71,7 @@ export default function CommandPalette() {
       { id: 'assistant', label: 'View: Show Assistant', icon: Bot, category: 'View', action: () => showSidebarPanel('ai') },
       { id: 'account', label: 'View: Show Account', icon: User, category: 'View', action: () => showSidebarPanel('account') },
       { id: 'settings', label: 'Preferences: Open settings', icon: Settings, shortcut: 'Ctrl+,', category: 'Preferences', action: () => showSidebarPanel('settings') },
-      { id: 'preview', label: 'Portfolio: Open the classic portfolio', icon: FolderOpen, category: 'Portfolio', action: () => openSimpleBrowser('/portfolio') },
+      { id: 'preview', label: 'Portfolio: Build workspace preview', icon: FolderOpen, category: 'Portfolio', action: () => run('page.tsx',contentOf('page.tsx'),previewDocument) },
       { id: 'gh', label: 'Open: GitHub profile', detail: contact.githubUser, icon: Github, category: 'Links', action: () => window.open(contact.github, '_blank', 'noopener,noreferrer') },
       { id: 'li', label: 'Open: LinkedIn profile', icon: Linkedin, category: 'Links', action: () => window.open(contact.linkedin, '_blank', 'noopener,noreferrer') },
       { id: 'mail', label: 'Open: Send an email', detail: contact.email, icon: Mail, category: 'Links', action: () => window.open(`mailto:${contact.email}`) },
@@ -79,7 +79,7 @@ export default function CommandPalette() {
     ];
   }, [
     theme, fontSize, toggleTheme, toggleMinimap, toggleLineNumbers, setFontSize,
-    toggleSidebar, toggleTerminal, showSidebarPanel, openSimpleBrowser, run, contentOf, previewDocument,
+    toggleSidebar, toggleTerminal, showSidebarPanel, run, contentOf, previewDocument,
   ]);
 
   const files = useMemo(() => allFilenames(), [allFilenames]);

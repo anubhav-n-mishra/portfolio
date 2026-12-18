@@ -161,6 +161,7 @@ export default function TitleBar() {
     {
       label: 'Run',
       items: [
+        { label:'Build portfolio · npm run dev', action:()=>{useEditorStore.setState({terminalOpen:true,sidebarOpen:false}); void run('page.tsx',contentOf('page.tsx'),previewDocument);} },
         { label: running ? 'Stop' : 'Run active file', shortcut: 'Ctrl+Enter', action: runActive },
         { divider: true },
         ...playgroundFiles.map((f) => ({

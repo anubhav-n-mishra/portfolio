@@ -3,21 +3,8 @@
 // boundary *is* the sandbox, and a runaway loop is killed by terminating the thread
 // rather than by trying to interrupt it from inside.
 
-// Tried in order. More than one, because a single hard-coded CDN path is a single
-// point of failure for every .ts file in the workspace — and a blocked CDN should
-// degrade to "run it as JavaScript", never to a broken button.
-export const SUCRASE_CDNS = [
-  'https://cdn.jsdelivr.net/npm/sucrase@3.35.0/dist/browser/sucrase.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/sucrase/3.35.0/sucrase.min.js',
-  'https://unpkg.com/sucrase@3.35.0/dist/browser/sucrase.min.js',
-];
-
 export const JS_WORKER_SOURCE = String.raw`
 'use strict';
-
-var SUCRASE_URLS = __SUCRASE_URLS__;
-var sucraseReady = false;
-var sucraseFailed = false;
 
 function post(msg) { self.postMessage(msg); }
 function out(kind, text) { post({ type: 'out', kind: kind, text: text }); }
@@ -201,47 +188,6 @@ function requireShim(name) {
 }
 
 /* ------------------------------------------------------------------ *
- * TypeScript handling
- * ------------------------------------------------------------------ */
-function ensureSucrase() {
-  if (sucraseReady || sucraseFailed) return;
-  status('Fetching the TypeScript transform (first run only)...');
-  for (var i = 0; i < SUCRASE_URLS.length; i++) {
-    try {
-      importScripts(SUCRASE_URLS[i]);
-      if (typeof self.Sucrase !== 'undefined') {
-        sucraseReady = true;
-        return;
-      }
-    } catch (e) {
-      /* try the next mirror */
-    }
-  }
-  sucraseFailed = true;
-}
-
-function prepare(code, filename, isTypeScript) {
-  if (!isTypeScript) return code;
-  ensureSucrase();
-  if (sucraseReady) {
-    try {
-      var transforms = ['typescript'];
-      if (/\.tsx$/.test(filename)) transforms.push('jsx');
-      return self.Sucrase.transform(code, {
-        transforms: transforms,
-        filePath: filename,
-        production: true
-      }).code;
-    } catch (e) {
-      out('stderr', 'TypeScript transform failed: ' + (e && e.message ? e.message : String(e)) + '\n');
-      throw e;
-    }
-  }
-  status('TypeScript transform unavailable offline — running the file as plain JavaScript.');
-  return code;
-}
-
-/* ------------------------------------------------------------------ *
  * Runner
  * ------------------------------------------------------------------ */
 self.onmessage = function (event) {
@@ -275,14 +221,7 @@ self.onmessage = function (event) {
     return true;
   }
 
-  var source;
-  try {
-    source = prepare(data.code, data.filename || 'main.js', !!data.isTypeScript);
-  } catch (e) {
-    finish(1);
-    return;
-  }
-
+  var source=data.code;
   // Wrapped in an async function so top-level await works, exactly like an ESM entry point.
   var wrapper;
   try {
@@ -323,4 +262,4 @@ self.onunhandledrejection = function (event) {
   out('stderr', 'Unhandled promise rejection: ' +
     (reason instanceof Error ? (reason.stack || reason.message) : format(reason)) + '\n');
 };
-`.replace('__SUCRASE_URLS__', JSON.stringify(SUCRASE_CDNS));
+`;

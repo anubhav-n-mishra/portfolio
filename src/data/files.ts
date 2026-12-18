@@ -4,6 +4,8 @@
 //   - content files, generated from portfolioData so they can never drift out of sync
 //   - playground files, which are real programs the visitor can actually execute
 //
+import workspace from './workspace.json';
+export const sourcePaths = Object.fromEntries(Object.keys(workspace).map(path => [path.split('/').pop()!,path]));
 import { portfolioData } from './portfolio';
 
 const { personal, contact, products, projects, skills, currentFocus, impact, stackLayers } =
@@ -295,7 +297,7 @@ print(f"Rollback rate: {len(rollbacks) / len(deploys):.1%}")
 print(json.dumps([asdict(d) for d in rollbacks], indent=2))
 `;
 
-const twoSumCpp = `// C++ is compiled with a real g++ in a remote sandbox and the binary is run.
+const twoSumCpp = `// Clang compiles this program in your browser.
 // Compiler errors come back exactly as the compiler wrote them.
 
 #include <iostream>
@@ -461,6 +463,12 @@ const demoHtml = `<!doctype html>
  * ------------------------------------------------------------------ */
 
 export const fileContents: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(workspace).map(([path,text])=>[path.split('/').pop()!,text])),
+  'hello.rs':'fn main() { println!("Rust is running locally"); }',
+  'query.sql':'SELECT 6 * 7 AS answer;',
+  'hello.go':'package main\nimport "fmt"\nfunc main(){fmt.Println("Hello from Go")}',
+  'Main.java':'public class Main {public static void main(String[] args){System.out.println("Hello from Java");}}',
+  'hello.cs':'System.Console.WriteLine("Hello from C#");',
   'README.md': readme,
   'about.md': about,
   'stack.md': stack,

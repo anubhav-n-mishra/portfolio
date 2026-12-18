@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fileContents, getFileContent } from '@/data/files';
+import { fileContents, getFileContent, sourcePaths } from '@/data/files';
 
 export interface FileTab {
   id: string;
@@ -127,6 +127,24 @@ interface EditorState {
   allFilenames: () => string[];
 }
 
+function sourceTree() {
+  const root:TreeNode[]=[];
+  for(const [filename,path] of Object.entries(sourcePaths)){
+    let nodes=root;
+    let parent='';
+    for(const name of path.split('/').slice(0,-1)){
+      parent+='/'+name;
+      let folder=nodes.find(x=>x.path===parent);
+      if(!folder){
+        folder={id:parent,name,type:'folder',path:parent,isOpen:true,children:[]};
+        nodes.push(folder);
+      }
+      nodes=folder.children!;
+    }
+    nodes.push({id:path,name:filename,type:'file',path:'/'+path});
+  }
+  return root;
+}
 const initialFileTree: TreeNode[] = [
   {
     id: 'root',
@@ -135,6 +153,7 @@ const initialFileTree: TreeNode[] = [
     path: '/',
     isOpen: true,
     children: [
+      ...sourceTree(),
       {
         id: 'about-dir',
         name: 'about',
@@ -170,6 +189,7 @@ const initialFileTree: TreeNode[] = [
           { id: 'f-analysis', name: 'analysis.py', type: 'file', path: '/playground/analysis.py' },
           { id: 'f-twosum', name: 'two-sum.cpp', type: 'file', path: '/playground/two-sum.cpp' },
           { id: 'f-sched', name: 'scheduler.c', type: 'file', path: '/playground/scheduler.c' },
+          ...['hello.rs','query.sql','hello.go','Main.java','hello.cs'].map(name=>({name,id:name,path:'/playground/'+name,type:'file' as const})),
           { id: 'f-demo', name: 'demo.html', type: 'file', path: '/playground/demo.html' },
         ],
       },
@@ -195,8 +215,8 @@ function findPath(nodes: TreeNode[], filename: string): string {
 }
 
 export const useEditorStore = create<EditorState>((set, get) => ({
-  tabs: [{ id: 'f-readme', name: 'README.md', path: '/README.md', isActive: true, isDirty: false }],
-  activeFile: 'README.md',
+  tabs: [{ id: 'src/components/Atlas.tsx', name: 'Atlas.tsx', path: '/src/components/Atlas.tsx', isActive: true, isDirty: false }],
+  activeFile: 'Atlas.tsx',
   sidebarPanel: 'explorer',
   sidebarOpen: true,
   terminalOpen: true,
@@ -348,6 +368,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ simpleBrowserOpen: false, simpleBrowserUrl: '', simpleBrowserDoc: null }),
 
   createFile: (parentPath, name, content = '') => {
+    if(Object.hasOwn(sourcePaths,name)) {get().openFile(name);return;}
     const add = (nodes: TreeNode[]): TreeNode[] =>
       nodes.map((node) => {
         if (node.path === parentPath && node.type === 'folder') {

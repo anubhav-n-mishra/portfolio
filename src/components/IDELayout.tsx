@@ -106,7 +106,7 @@ export default function IDELayout() {
   if (booting) {
     return (
       <div
-        className={cn('h-screen w-screen flex items-center justify-center', theme === 'light' && 'light')}
+        className={cn('h-dvh w-screen flex items-center justify-center', theme === 'light' && 'light')}
         style={{ background: 'var(--bg-primary)' }}
       >
         <div className="text-center">
@@ -134,7 +134,7 @@ export default function IDELayout() {
   return (
     <div
       className={cn(
-        'h-screen w-screen flex flex-col overflow-hidden',
+        'h-dvh w-screen flex flex-col overflow-hidden',
         theme === 'light' && 'light',
         animations && 'theme-transition'
       )}

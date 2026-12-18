@@ -126,10 +126,10 @@ const INTENTS: Intent[] = [
     match: /\b(run|execute|terminal|code runner|playground|ide)\b/,
     answer: () => ({
       text:
-        `This IDE actually runs code.\n\n` +
+        `Edit Atlas.tsx and type npm run dev for a live portfolio preview.\n\n` +
         `• JavaScript and TypeScript execute in a sandboxed Web Worker, locally.\n` +
         `• Python is real CPython compiled to WebAssembly, also local.\n` +
-        `• C, C++, Java, Go and Rust compile in a remote sandbox.\n` +
+        `• C, C++, C#, Go, Rust and SQLite use local WebAssembly. Java uses a browser interpreter for a subset of the language.\n` +
         `• HTML renders live in the Simple Browser.\n\n` +
         `Open anything in playground/, then press the ▶ button or Ctrl+Enter. Editing the file first works — you are running your own code, not a recording.`,
       files: ['hello.js', 'fizzbuzz.py', 'two-sum.cpp'],

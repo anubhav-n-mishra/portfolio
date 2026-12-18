@@ -1,3 +1,5 @@
+import { sourcePaths } from '@/data/files';
+import { useEditorStore } from './editor';
 import { create } from 'zustand';
 import { runCode, languageFor, buildPreviewDocument } from '@/lib/runtime';
 import type { EngineId, RunResult } from '@/lib/runtime';
@@ -34,7 +36,7 @@ interface RunnerState {
 
 export const useRunnerStore = create<RunnerState>((set, get) => ({
   lines: [
-    { id: lineId++, kind: 'info', text: "Portfolio shell — type 'help' for commands." },
+    { id: lineId++, kind: 'info', text: "Edit Atlas.tsx and run npm run dev to build a live preview." },
     { id: lineId++, kind: 'info', text: "Run the open file with the ▶ button or Ctrl+Enter." },
   ],
   running: false,
@@ -92,6 +94,20 @@ export const useRunnerStore = create<RunnerState>((set, get) => ({
       return;
     }
 
+    const originalFile=filename;
+    const editor=useEditorStore.getState();
+    const files:Record<string,string>={};
+    const paths:Record<string,string>={};
+    for(const name of editor.allFilenames()){
+      const path=sourcePaths[name]??name;
+      files[path]=editor.contentOf(name);
+      paths[name]=path;
+    }
+    if(sourcePaths[filename]?.startsWith('src/')){
+      files[sourcePaths[filename]]=code;
+      filename='page.tsx';
+      code=files[sourcePaths[filename]];
+    }
     const lang = languageFor(filename);
     if (!lang) {
       state.write('stderr', `Nothing here knows how to run ${filename}.`);
@@ -100,6 +116,14 @@ export const useRunnerStore = create<RunnerState>((set, get) => ({
 
     // Markup is rendered, not executed.
     if (lang.engine === 'preview') {
+      if(lang.id==='json'){
+        try {
+          const formatted=JSON.stringify(JSON.parse(code),null,2);
+          onPreview?.('<pre>'+formatted.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre>',filename);
+          state.write('success',filename+' is valid JSON.');
+        } catch(error){state.write('stderr',(error as Error).message)}
+        return;
+      }
       const doc = buildPreviewDocument(filename, code);
       onPreview?.(doc, filename);
       state.write('success', `Rendering ${filename} in the Simple Browser.`);
@@ -107,14 +131,19 @@ export const useRunnerStore = create<RunnerState>((set, get) => ({
     }
 
     const controller = new AbortController();
-    set({ running: true, runningFile: filename, engine: lang.engine, controller });
-    get().write('input', `$ run ${filename}`);
+    set({ running: true, runningFile: originalFile, engine: lang.engine, controller });
+    if(lang.engine==='react')get().write('info', 'Bundling current editor buffers…');
+    if (lang.remote && !window.confirm('Send '+filename+' and its input to the external Piston compiler?')) {
+      set({running:false,runningFile:null,controller:null});
+      return;
+    }
     if (lang.remote) {
       get().write('info', `${lang.label}: ${lang.runHint}.`);
     }
 
     const result = await runCode({
       filename,
+      files, paths, onPreview,
       code,
       stdin: get().stdin,
       timeoutMs: lang.engine === 'pyodide' ? 30_000 : lang.remote ? 25_000 : 10_000,

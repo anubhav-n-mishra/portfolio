@@ -1,5 +1,6 @@
 'use client';
 
+import { useRunnerStore } from '@/store/runner';
 import React, { useState } from 'react';
 import { useEditorStore } from '@/store/editor';
 import { X, RotateCw, Globe, ExternalLink, Home, ShieldCheck } from 'lucide-react';
@@ -14,6 +15,26 @@ export default function SimpleBrowser() {
   const [lastSynced, setLastSynced] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [expanded,setExpanded]=useState(()=>window.matchMedia('(max-width:767px)').matches);
+  const project = simpleBrowserTitle==='page.tsx' && simpleBrowserDoc!==null;
+  const rebuild=()=>{
+    const editor=useEditorStore.getState();
+    return useRunnerStore.getState().run('page.tsx',editor.contentOf('page.tsx'),editor.previewDocument);
+  };
+  React.useEffect(()=>{
+    if(!project)return;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh=()=>{
+      if(useRunnerStore.getState().running){timer=setTimeout(refresh,300);return;}
+      void rebuild();
+    };
+    const unsub=useEditorStore.subscribe((next,prev)=>{
+      if(next.userFiles===prev.userFiles)return;
+      clearTimeout(timer);timer=setTimeout(refresh,700);
+    });
+    return ()=>{unsub();clearTimeout(timer)};
+  },[project]);
 
   const isDocPreview = simpleBrowserDoc !== null;
 
@@ -45,12 +66,13 @@ export default function SimpleBrowser() {
   };
 
   const reload = () => {
+    if(project){void rebuild();return;}
     setIsLoading(true);
     setReloadKey((k) => k + 1);
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0" style={{ background: 'var(--bg-editor)' }}>
+    <div className={expanded?'fixed inset-0 z-50 flex flex-col h-dvh':'flex flex-col h-full min-h-0'} style={{ background: 'var(--bg-editor)' }}>
       <div
         className="flex items-center gap-1 h-[35px] px-1 sm:px-2 shrink-0"
         style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}
@@ -64,10 +86,10 @@ export default function SimpleBrowser() {
           <RotateCw size={14} className={isLoading ? 'animate-spin' : ''} />
         </button>
         <button
-          onClick={() => openSimpleBrowser('/portfolio')}
+          onClick={rebuild}
           className="hidden sm:block p-1.5 rounded hover:bg-[var(--bg-hover)]"
           style={{ color: 'var(--text-muted)' }}
-          title="Open the classic portfolio"
+          title="Build portfolio preview"
         >
           <Home size={14} />
         </button>
@@ -100,6 +122,7 @@ export default function SimpleBrowser() {
           </div>
         </form>
 
+        <button className="px-2 text-xs" onClick={()=>setExpanded(!expanded)}>{expanded?'Restore':'Expand'}</button>
         {!isDocPreview && (
           <button
             onClick={() => window.open(absoluteUrl, '_blank', 'noopener,noreferrer')}

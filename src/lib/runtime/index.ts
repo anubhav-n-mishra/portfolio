@@ -1,5 +1,5 @@
 import { languageFor } from './languages';
-import { runJavaScript } from './jsRunner';
+import { runLocal } from './local';
 import { runPython } from './pythonRunner';
 import { runRemote } from './remoteRunner';
 import type { RunRequest, RunResult } from './types';
@@ -30,8 +30,7 @@ export function buildPreviewDocument(filename: string, code: string): string {
 /**
  * Runs a file with whichever engine its extension maps to.
  *
- * JavaScript, TypeScript and Python execute locally in the browser and keep working
- * offline. Compiled languages go out to a public sandbox. Markup is rendered, not run.
+ * Only explicitly marked remote languages use the external compiler service.
  */
 export async function runCode(req: RunRequest): Promise<RunResult> {
   const lang = languageFor(req.filename);
@@ -49,8 +48,12 @@ export async function runCode(req: RunRequest): Promise<RunResult> {
   }
 
   switch (lang.engine) {
+    case 'react':
+    case 'clang':
+    case 'sqlite':
+    case 'playpad':
     case 'worker-js':
-      return runJavaScript(req);
+      return runLocal(req,lang);
     case 'pyodide':
       return runPython(req);
     case 'piston':
