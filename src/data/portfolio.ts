@@ -32,7 +32,7 @@ export const portfolioData = {
   personal: {
     name: 'Anubhav Mishra',
     title: 'Forward Deployed Engineer',
-    subtitle: 'x86 kernels to LLVM compilers to multi-tenant SaaS in production',
+    subtitle: 'x86 kernels to self-hosted compilers to multi-tenant SaaS in production',
     tagline:
       'I build products end to end. Some run on customers’ own servers behind a licence check, some run in a browser tab, and one of them boots off a floppy image in QEMU.',
     avatar: '/profile.png',
@@ -83,7 +83,7 @@ verify a licence without calling our servers. I built that check with Ed25519.`,
   // Bootloader -> product. The point of the whole CV.
   stackLayers: [
     { layer: 'Hardware & boot', detail: 'x86 bootloader, protected mode, interrupt tables' },
-    { layer: 'Compilers', detail: 'Lexer, parser, IR generation, LLVM-19 backend' },
+    { layer: 'Compilers', detail: 'Self-hosted compiler, Rust code generation, native and WASI targets' },
     { layer: 'Native desktop', detail: 'Chromium/Electron shells, packaged Windows + Linux builds' },
     { layer: 'Services & APIs', detail: 'FastAPI, Node, job queues, rate limiting, caching' },
     { layer: 'Data & authorization', detail: 'PostgreSQL, row-level security, multi-tenant isolation' },
@@ -271,19 +271,14 @@ i686-elf cross-compiler toolchain.`,
       id: 'gran',
       name: 'GRAN',
       description:
-        'A statically-typed programming language on a real LLVM-19 backend — lexer, recursive-descent parser, IR generation and a C runtime library.',
-      longDescription: `A compiled language, not an interpreter:
-- Hand-written lexer and recursive-descent parser
-- Static type checking over the AST
-- LLVM IR generation targeting LLVM-19
-- C runtime library linked into the output
-- Produces native executables`,
+        'An experimental, statically typed language with a self-hosted compiler that emits Rust for native and WASI builds.',
+      longDescription: `GRAN 0.4 includes templates for console tools, web applications, desktop windows and libraries. It uses Rust and Cargo for type checking and linking. The bootstrap builds two compiler generations and compares their generated Rust. The current toolchain is licensed under Apache 2.0.`,
       highlights: [
-        'Real LLVM-19 backend — emits IR, not bytecode for a toy VM.',
-        'Static type checker over a hand-written recursive-descent parser.',
-        'C runtime library linked into produced binaries.',
+        'Native builds by default with optional WASI execution.',
+        'Project scaffolding, named tests, JSON diagnostics and source outlines.',
+        'Reproducible bootstrap checks for the self-hosted compiler.',
       ],
-      tech: ['C++', 'LLVM 19', 'Make', 'Compiler Design'],
+      tech: ['Rust', 'GRAN', 'Cargo', 'WASI'],
       category: 'Compilers',
       repo: 'https://github.com/anubhav-n-mishra/GRAN',
       stars: 1,
