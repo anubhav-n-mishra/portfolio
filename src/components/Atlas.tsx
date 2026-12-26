@@ -352,7 +352,7 @@ export default function Atlas() {
           <details key={p.id}>
             <summary>{p.name}</summary>
             <p>{p.description}</p>
-            <nav>
+            <nav style={"resources" in p && p.resources ? { flexWrap: "wrap" } : undefined}>
               {"url" in p && p.url && (
                 <a href={p.url}>
                   Visit <ArrowUpRight />
@@ -364,6 +364,12 @@ export default function Atlas() {
                   Source
                 </a>
               )}
+              {"resources" in p &&
+                p.resources?.map((resource) => (
+                  <a key={resource.url} href={resource.url}>
+                    {resource.label} <ArrowUpRight />
+                  </a>
+                ))}
             </nav>
           </details>
         ))}
