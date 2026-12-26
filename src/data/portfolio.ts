@@ -24,6 +24,7 @@ export interface Project {
   tech: string[];
   category: 'Systems' | 'Compilers' | 'Backend' | 'AI/ML' | 'Desktop' | 'Full-Stack' | 'Data';
   repo: string;
+  resources?: { label: string; url: string }[];
   stars?: number;
   featured: boolean;
 }
@@ -83,7 +84,7 @@ verify a licence without calling our servers. I built that check with Ed25519.`,
   // Bootloader -> product. The point of the whole CV.
   stackLayers: [
     { layer: 'Hardware & boot', detail: 'x86 bootloader, protected mode, interrupt tables' },
-    { layer: 'Compilers', detail: 'Self-hosted compiler, Rust code generation, native and WASI targets' },
+    { layer: 'Compilers', detail: 'Self-hosted compiler, direct x86-64 code generation, native and portable targets' },
     { layer: 'Native desktop', detail: 'Chromium/Electron shells, packaged Windows + Linux builds' },
     { layer: 'Services & APIs', detail: 'FastAPI, Node, job queues, rate limiting, caching' },
     { layer: 'Data & authorization', detail: 'PostgreSQL, row-level security, multi-tenant isolation' },
@@ -271,16 +272,21 @@ i686-elf cross-compiler toolchain.`,
       id: 'gran',
       name: 'GRAN',
       description:
-        'An experimental, statically typed language with a self-hosted compiler that emits Rust for native and WASI builds.',
-      longDescription: `GRAN 0.4 includes templates for console tools, web applications, desktop windows and libraries. It uses Rust and Cargo for type checking and linking. The bootstrap builds two compiler generations and compares their generated Rust. The current toolchain is licensed under Apache 2.0.`,
+        'An experimental, statically typed language whose self-hosted compiler emits x86-64 executables directly. Learn GRAN with GranTrail’s hands-on course and explore the syntax documentation.',
+      longDescription: `GRAN 1.0.0.0-testing is a testing prerelease with a compiler written in GRAN itself. It ships a native Linux x64 build and a Node.js 24+ portable CLI for Windows, macOS and Linux. GranTrail teaches core syntax, runnable browser examples and practical projects; the syntax documentation gives a language reference. The toolchain is licensed under Apache 2.0.`,
       highlights: [
-        'Native builds by default with optional WASI execution.',
-        'Project scaffolding, named tests, JSON diagnostics and source outlines.',
-        'Reproducible bootstrap checks for the self-hosted compiler.',
+        'Freestanding compiler emits x86-64 executables directly; native distribution is available for Linux x64.',
+        'Portable CLI for Windows, macOS and Linux via Node.js 24+.',
+        'GranTrail learning course, browser playground and syntax documentation.',
       ],
-      tech: ['Rust', 'GRAN', 'Cargo', 'WASI'],
+      tech: ['GRAN', 'x86-64', 'Node.js'],
       category: 'Compilers',
       repo: 'https://github.com/anubhav-n-mishra/GRAN',
+      resources: [
+        { label: 'Testing release', url: 'https://github.com/anubhav-n-mishra/GRAN/releases/tag/v1.0.0.0-testing' },
+        { label: 'Learn with GranTrail', url: 'https://gran.kuroex.in/' },
+        { label: 'Syntax documentation', url: 'https://doc-gran.kuroex.in/' },
+      ],
       stars: 1,
       featured: true,
     },
